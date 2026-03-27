@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>慰問信寫作要點 - 互動教學遊戲</title>
+    <style>
+        body {
+            font-family: 'PMingLiU', 'MingLiU', serif;
+            background-color: #f4ece1;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.8;
+            overflow-x: hidden;
+        }
+
+        /* 頂部積分板 */
+        .score-board {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #5c3a21;
+            color: white;
+            padding: 10px 25px;
+            border-radius: 30px;
+            font-size: 1.3em;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            z-index: 1000;
+            border: 2px solid #d4af37;
+            transition: transform 0.2s;
+        }
+        .score-board.bump {
+            transform: scale(1.15);
+        }
+
+        /* 主佈局：左側練習，右側圖表 */
+        .main-layout {
+            display: flex;
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            margin-top: 40px;
+            align-items: flex-start;
+        }
+
+        .invitation-container {
+            flex: 6;
+            background-color: #fffaf0;
+            border: 2px solid #c2a36b;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            position: relative;
+            min-height: 500px;
+        }
+
+        .invitation-container::before {
+            content: '';
+            position: absolute;
+            top: 8px; left: 8px; right: 8px; bottom: 8px;
+            border: 1px solid #d4af37;
+            pointer-events: none;
+        }
+
+        .diagram-container {
+            flex: 4;
+            background-color: #ffffff;
+            border: 2px solid #b5d596;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border-radius: 10px;
+            position: sticky;
+            top: 20px;
+            font-size: 1.1em;
+            color: #5c3a21;
+        }
+
+        h1 {
+            text-align: center;
+            color: #5c3a21;
+            font-size: 2em;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #c2a36b;
+            padding-bottom: 15px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .tab-btn {
+            background-color: transparent;
+            color: #5c3a21;
+            border: 2px solid #c2a36b;
+            padding: 8px 15px;
+            font-size: 1.05em;
+            cursor: pointer;
+            border-radius: 8px 8px 0 0;
+            font-family: inherit;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn:hover { background-color: #fdf5e6; }
+        .tab-btn.active {
+            background-color: #5c3a21;
+            color: white;
+            border-color: #5c3a21;
+        }
+        /* 已完成的分頁標籤樣式 */
+        .tab-btn.completed {
+            background-color: #2e8b57;
+            color: white;
+            border-color: #2e8b57;
+        }
+        .tab-btn.completed::after {
+            content: ' ✓';
+        }
+
+        .page-section {
+            display: none;
+            animation: fadeIn 0.4s ease;
+            position: relative;
+            z-index: 10;
+        }
+        .page-section.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            color: #5c3a21;
+            border-bottom: 1px dashed #c2a36b;
+            padding-bottom: 5px;
+            margin-top: 5px;
+            text-align: center;
+        }
+
+        .section-content {
+            font-size: 1.1em;
+            margin: 20px 10px 30px 10px;
+        }
+
+        .section-content p { margin-bottom: 20px; }
+
+        /* 填充區設計 */
+        .fill-zone {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 80px;
+            min-height: 34px;
+            border-bottom: 2px solid #8b0000;
+            margin: 0 5px;
+            vertical-align: middle;
+            background-color: #fdf5e6;
+            transition: all 0.3s;
+            padding: 0 5px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .fill-zone:hover { background-color: #f5e4cc; }
+
+        .fill-zone.selected {
+            background-color: #fff3cd;
+            border: 2px dashed #d4af37;
+            box-shadow: 0 0 8px rgba(212, 175, 55, 0.4);
+            transform: scale(1.05);
+        }
+
+        .fill-zone.correct {
+            border-bottom: 2px solid #2e8b57;
+            background-color: #e0f2e9;
+        }
+
+        .fill-zone.incorrect {
+            border-bottom: 2px solid #dc143c;
+            background-color: #fce4e4;
+        }
+
+        .icon-mark {
+            margin-left: 6px;
+            font-size: 1.2em;
+            font-weight: bold;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .icon-mark.check { color: #2e8b57; }
+        .icon-mark.cross { color: #dc143c; }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .page-word-bank-container {
+            background-color: #ffffff;
+            border: 2px solid #c2a36b;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+        }
+
+        .word-bank-title {
+            font-weight: bold;
+            color: #5c3a21;
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 1.05em;
+        }
+
+        .word-bank {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            min-height: 40px; 
+        }
+
+        .word-btn {
+            display: inline-block;
+            padding: 6px 14px;
+            background-color: #fff;
+            border: 1px solid #c2a36b;
+            border-radius: 20px;
+            cursor: pointer;
+            color: #5c3a21;
+            font-weight: bold;
+            box-shadow: 1px 2px 4px rgba(0,0,0,0.1);
+            user-select: none;
+            transition: all 0.2s ease;
+        }
+
+        .word-btn:hover {
+            background-color: #5c3a21;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 2px 4px 6px rgba(0,0,0,0.15);
+        }
+
+        .fill-zone .word-btn {
+            margin: 0; box-shadow: none; border: none;
+            background-color: transparent; padding: 0; color: inherit;
+        }
+        .fill-zone .word-btn:hover { transform: none; color: inherit; background-color: transparent; }
+
+        .controls {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .action-btn {
+            background-color: #5c3a21;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1.1em;
+            cursor: pointer;
+            border-radius: 5px;
+            margin: 0 5px;
+            font-family: inherit;
+            transition: background-color 0.3s;
+        }
+        .action-btn:hover { background-color: #8b5a33; }
+
+        /* ================= 慰問信格式圖表 (右側) CSS ================= */
+        .diagram-title {
+            text-align: center;
+            color: #5c3a21;
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #e8d0a9;
+            padding-bottom: 10px;
+        }
+
+        .letter-format {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            font-family: 'Kaiti', 'KaiTi_GB2312', 'PMingLiU', serif;
+            font-weight: bold;
+        }
+
+        .lf-header { text-align: left; }
+        .lf-title { text-align: center; font-size: 1.2em; margin-bottom: 5px; }
+        
+        .lf-body-container {
+            display: flex;
+            border: 3px solid #d0e5b8;
+            padding: 5px;
+        }
+
+        .lf-body-label {
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+            padding: 0 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+            letter-spacing: 15px;
+        }
+
+        .lf-body-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            border: 2px dashed #d0e5b8;
+        }
+
+        .lf-part {
+            display: flex;
+            padding: 15px 10px;
+            border-bottom: 2px dashed #d0e5b8;
+        }
+        .lf-part:last-child { border-bottom: none; }
+
+        .lf-part-name {
+            width: 60px;
+            font-size: 1.1em;
+            display: flex;
+            align-items: center;
+        }
+
+        .lf-points {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .lf-point {
+            color: #aaa;
+            transition: color 0.5s, transform 0.3s;
+        }
+
+        .lf-point.revealed {
+            color: #8b0000;
+            transform: scale(1.02);
+            text-shadow: 0 0 2px rgba(139,0,0,0.2);
+        }
+
+        .lf-footer {
+            display: flex;
+            flex-direction: column;
+            margin-top: 10px;
+        }
+        .lf-footer-zhu { padding-left: 2em; margin-bottom: 5px; } 
+        .lf-footer-song { margin-bottom: 5px; }
+        .lf-footer-sign { text-align: right; margin-bottom: 15px; } 
+        .lf-footer-date { text-align: left; }
+
+        /* ================= 可愛彈窗提示 (Toast) CSS ================= */
+        .cute-toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background-color: #fff;
+            border: 3px solid #d4af37;
+            border-radius: 20px;
+            padding: 20px 40px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 2000;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+        }
+        .cute-toast.show {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+        }
+        .toast-emoji {
+            font-size: 3.5em;
+            animation: bounce 1s infinite alternate;
+        }
+        .toast-bubble {
+            background-color: #fdf5e6;
+            padding: 15px 20px;
+            border-radius: 15px;
+            font-size: 1.2em;
+            color: #5c3a21;
+            font-weight: bold;
+            position: relative;
+            border: 2px solid #e8d0a9;
+        }
+        /* 話框小尾巴 */
+        .toast-bubble::before {
+            content: '';
+            position: absolute;
+            left: -10px;
+            top: 50%;
+            transform: translateY(-50%);
+            border-width: 10px 10px 10px 0;
+            border-style: solid;
+            border-color: transparent #e8d0a9 transparent transparent;
+        }
+        .toast-bubble::after {
+            content: '';
+            position: absolute;
+            left: -7px;
+            top: 50%;
+            transform: translateY(-50%);
+            border-width: 8px 8px 8px 0;
+            border-style: solid;
+            border-color: transparent #fdf5e6 transparent transparent;
+        }
+
+        @keyframes bounce {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-10px); }
+        }
+
+        @media (max-width: 950px) {
+            .main-layout { flex-direction: column-reverse; margin-top: 60px;}
+            .diagram-container { position: static; width: 100%; box-sizing: border-box; }
+            .invitation-container { width: 100%; box-sizing: border-box; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="score-board" id="scoreBoard">積分: <span id="scoreValue">0</span></div>
+
+    <div class="cute-toast" id="cuteToast">
+        <div class="toast-emoji" id="toastEmoji">🥳</div>
+        <div class="toast-bubble" id="toastMessage">你做到了！請嘗試下一個~</div>
+    </div>
+
+    <div class="main-layout">
+        <div class="invitation-container">
+            <h1>慰問信寫作要點</h1>
+
+            <div class="nav-tabs">
+                <button class="tab-btn active" id="tab-page1" onclick="showPage(event, 'page1')">一、什麼是慰問信？</button>
+                <button class="tab-btn" id="tab-page2" onclick="showPage(event, 'page2')">二、慰問信的一般結構</button>
+            </div>
+
+            <div id="page1" class="page-section active">
+                <h2>一、什麼是慰問信？</h2>
+                <div class="section-content">
+                    <p>表示 <span class="fill-zone" data-answer="安慰|問候"></span> 與 <span class="fill-zone" data-answer="問候|安慰"></span> 的信，就是慰問信。慰問的對象一般是遇到不幸或失意的人。</p>
+                    <p>收信人因自身遭遇而感到傷痛或難過，所以寫慰問信的時候，信首不用寒暄客套，應以慰問和寬解為主，以表示同情和安慰，並給予 <span class="fill-zone" data-answer="鼓勵"></span> 。</p>
+                    <p>慰問信的語氣應 <span class="fill-zone" data-answer="親切誠摯"></span> ，以使收信者在精神上得到安慰和鼓勵。</p>
+                </div>
+                <div class="page-word-bank-container">
+                    <div class="word-bank-title">請先點擊上方橫線，再點擊下方詞語填入：</div>
+                    <div class="word-bank" id="bank-page1"></div>
+                </div>
+            </div>
+
+            <div id="page2" class="page-section">
+                <h2>二、慰問信的一般結構</h2>
+                <div class="section-content">
+                    <p>1). 交代寫信目的：說明慰問的 <span class="fill-zone" data-answer="背景和緣由" data-sync="intro-1"></span> 。</p>
+                    <p>2). 針對對方遭遇表示 <span class="fill-zone" data-answer="安慰|問候"></span> 和 <span class="fill-zone" data-answer="問候|安慰" data-sync="main-1"></span> 。</p>
+                    <p>3). 表示願意 <span class="fill-zone" data-answer="提供協助" data-sync="main-2"></span> (按需要)。</p>
+                    <p>4). 結尾：表示支持、 <span class="fill-zone" data-answer="鼓勵|祝願"></span> 、 <span class="fill-zone" data-answer="祝願|鼓勵" data-sync="end-1"></span> 。</p>
+                    <p>5). 此外，結構還包含上款、 <span class="fill-zone" data-answer="祝頌語"></span> 、下款(自稱、簽名、署名、 <span class="fill-zone" data-answer="啟告語"></span> ) 以及發文日期。</p>
+                </div>
+                <div class="page-word-bank-container">
+                    <div class="word-bank-title">請先點擊上方橫線，再點擊下方詞語填入：</div>
+                    <div class="word-bank" id="bank-page2"></div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="action-btn reset-btn" onclick="resetExercise()">重新開始全卷</button>
+            </div>
+        </div>
+
+        <div class="diagram-container">
+            <h3 class="diagram-title">慰問信結構預覽圖</h3>
+            <div class="letter-format">
+                <div class="lf-header">上款：</div>
+                
+                <div class="lf-body-container">
+                    <div class="lf-body-label">正文</div>
+                    <div class="lf-body-content">
+                        <div class="lf-part">
+                            <div class="lf-part-name">開首</div>
+                            <div class="lf-points">
+                                <div id="diag-intro-1" class="lf-point">✓ __________________</div>
+                            </div>
+                        </div>
+                        <div class="lf-part">
+                            <div class="lf-part-name">主體</div>
+                            <div class="lf-points">
+                                <div id="diag-main-1" class="lf-point">✓ __________________</div>
+                                <div class="lf-point revealed">✓ 申明公司立場(視乎情況)</div>
+                                <div id="diag-main-2" class="lf-point">✓ __________________</div>
+                            </div>
+                        </div>
+                        <div class="lf-part">
+                            <div class="lf-part-name">結尾</div>
+                            <div class="lf-points">
+                                <div id="diag-end-1" class="lf-point">✓ __________________</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lf-footer">
+                    <div class="lf-footer-zhu">祝頌語</div>
+                    <div class="lf-footer-sign">下款啟告語</div>
+                    <div class="lf-footer-date">日期</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 音效系統 (使用 Web Audio API，無需外部檔案) ---
+        let audioCtx;
+        function initAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playSound(type) {
+            initAudio();
+            const t = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'click') { 
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, t);
+                osc.frequency.exponentialRampToValueAtTime(300, t + 0.1);
+                gain.gain.setValueAtTime(0.3, t);
+                gain.gain.exponentialRampToValueAtTime(0.01, t + 0.1);
+                osc.start(t);
+                osc.stop(t + 0.1);
+            } else if (type === 'correct') { 
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(800, t);
+                osc.frequency.setValueAtTime(1200, t + 0.1);
+                gain.gain.setValueAtTime(0.3, t);
+                gain.gain.exponentialRampToValueAtTime(0.01, t + 0.3);
+                osc.start(t);
+                osc.stop(t + 0.3);
+            } else if (type === 'wrong') { 
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(250, t);
+                osc.frequency.linearRampToValueAtTime(150, t + 0.2);
+                gain.gain.setValueAtTime(0.3, t);
+                gain.gain.exponentialRampToValueAtTime(0.01, t + 0.2);
+                osc.start(t);
+                osc.stop(t + 0.2);
+            } else if (type === 'message') { 
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, t); 
+                gain.gain.setValueAtTime(0, t);
+                gain.gain.linearRampToValueAtTime(0.4, t + 0.05);
+                gain.gain.exponentialRampToValueAtTime(0.01, t + 0.2);
+                
+                const osc2 = audioCtx.createOscillator();
+                const gain2 = audioCtx.createGain();
+                osc2.connect(gain2);
+                gain2.connect(audioCtx.destination);
+                osc2.type = 'sine';
+                osc2.frequency.setValueAtTime(1108.73, t + 0.15); 
+                gain2.gain.setValueAtTime(0, t + 0.15);
+                gain2.gain.linearRampToValueAtTime(0.4, t + 0.2);
+                gain2.gain.exponentialRampToValueAtTime(0.01, t + 0.5);
+                
+                osc.start(t); osc.stop(t + 0.2);
+                osc2.start(t + 0.15); osc2.stop(t + 0.5);
+            }
+        }
+
+        document.addEventListener('click', initAudio, { once: true });
+
+        // --- 遊戲邏輯 ---
+        const pageWordsData = {
+            'page1': ["安慰", "問候", "鼓勵", "親切誠摯"],
+            'page2': ["背景和緣由", "安慰", "問候", "提供協助", "鼓勵", "祝願", "祝頌語", "啟告語"]
+        };
+
+        const diagramMap = {
+            "intro-1": { id: "diag-intro-1", text: "說明慰問的背景和緣由" },
+            "main-1":  { id: "diag-main-1", text: "針對對方遭遇表示安慰和問候" },
+            "main-2":  { id: "diag-main-2", text: "表示願意提供協助" },
+            "end-1":   { id: "diag-end-1", text: "表示支持、鼓勵、祝願" }
+        };
+
+        let activeSelectedZone = null;
+        let currentScore = 0;
+        let pageStatus = { page1: false, page2: false };
+
+        function updateScore(points) {
+            currentScore += points;
+            const scoreEl = document.getElementById('scoreValue');
+            const boardEl = document.getElementById('scoreBoard');
+            scoreEl.textContent = currentScore;
+            
+            boardEl.classList.add('bump');
+            setTimeout(() => boardEl.classList.remove('bump'), 200);
+        }
+
+        function showPage(evt, pageId) {
+            playSound('click');
+            const pages = document.getElementsByClassName("page-section");
+            for (let i = 0; i < pages.length; i++) pages[i].classList.remove("active");
+            
+            const tabs = document.getElementsByClassName("tab-btn");
+            for (let i = 0; i < tabs.length; i++) tabs[i].classList.remove("active");
+            
+            document.getElementById(pageId).classList.add("active");
+            evt.currentTarget.classList.add("active");
+            clearZoneSelection();
+        }
+
+        function clearZoneSelection() {
+            document.querySelectorAll('.fill-zone').forEach(z => z.classList.remove('selected'));
+            activeSelectedZone = null;
+        }
+
+        function init() {
+            currentScore = 0;
+            document.getElementById('scoreValue').textContent = "0";
+            pageStatus = { page1: false, page2: false };
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('completed'));
+
+            Object.keys(pageWordsData).forEach(pageId => {
+                const bank = document.getElementById('bank-' + pageId);
+                bank.innerHTML = ''; 
+                
+                const shuffledWords = [...pageWordsData[pageId]].sort(() => Math.random() - 0.5);
+                shuffledWords.forEach(word => createWordButton(word, bank, pageId));
+
+                const page = document.getElementById(pageId);
+                const fillZones = page.querySelectorAll('.fill-zone');
+                fillZones.forEach(zone => {
+                    zone.innerHTML = '';
+                    zone.classList.remove('correct', 'incorrect', 'selected');
+                    zone.dataset.awarded = "0"; 
+                    
+                    zone.onclick = function() {
+                        playSound('click');
+                        if (this.querySelector('.word-btn')) {
+                            returnWordToBank(this, pageId);
+                            clearZoneSelection();
+                            return;
+                        }
+                        clearZoneSelection();
+                        this.classList.add('selected');
+                        activeSelectedZone = this;
+                    };
+                });
+            });
+
+            Object.keys(diagramMap).forEach(key => updateDiagram(key, false));
+        }
+
+        function returnWordToBank(zone, pageId) {
+            const wordBtn = zone.querySelector('.word-btn');
+            if (wordBtn) {
+                document.getElementById('bank-' + pageId).appendChild(wordBtn);
+            }
+            
+            const awarded = parseInt(zone.dataset.awarded || "0");
+            if (awarded !== 0) {
+                updateScore(-awarded);
+                zone.dataset.awarded = "0";
+            }
+            
+            zone.innerHTML = ''; 
+            zone.classList.remove('correct', 'incorrect');
+            
+            const syncKey = zone.getAttribute('data-sync');
+            if (syncKey) updateDiagram(syncKey, false);
+
+            pageStatus[pageId] = false;
+            document.getElementById('tab-' + pageId).classList.remove('completed');
+        }
+
+        function createWordButton(wordText, parentElement, pageId) {
+            const btn = document.createElement('div');
+            btn.className = 'word-btn';
+            btn.textContent = wordText;
+            
+            btn.onclick = function(e) {
+                e.stopPropagation(); 
+                
+                if (this.parentNode.classList.contains('fill-zone')) {
+                    this.parentNode.click(); 
+                    return;
+                }
+                
+                playSound('click');
+                let targetZone = activeSelectedZone;
+
+                if (!targetZone || targetZone.querySelector('.word-btn') || !targetZone.closest(`#${pageId}`)) {
+                    const page = document.getElementById(pageId);
+                    const fillZones = page.querySelectorAll('.fill-zone');
+                    targetZone = Array.from(fillZones).find(z => !z.querySelector('.word-btn'));
+                }
+
+                if (targetZone) {
+                    targetZone.appendChild(this);
+                    clearZoneSelection(); 
+                    checkImmediateAnswer(targetZone, pageId); 
+                }
+            };
+            parentElement.appendChild(btn);
+        }
+
+        function checkImmediateAnswer(zone, pageId) {
+            const correctAnswers = zone.getAttribute('data-answer').split('|');
+            const syncKey = zone.getAttribute('data-sync');
+            const wordBtn = zone.querySelector('.word-btn');
+
+            if (!wordBtn) return;
+            const userAnswer = wordBtn.textContent;
+
+            const oldIcon = zone.querySelector('.icon-mark');
+            if (oldIcon) oldIcon.remove();
+
+            if (correctAnswers.includes(userAnswer)) {
+                playSound('correct');
+                zone.classList.remove('incorrect');
+                zone.classList.add('correct');
+                
+                const icon = document.createElement('span');
+                icon.className = 'icon-mark check';
+                icon.innerHTML = '✔';
+                zone.appendChild(icon);
+
+                updateScore(2);
+                zone.dataset.awarded = "2"; 
+
+                if(syncKey) updateDiagram(syncKey, true);
+            } else {
+                playSound('wrong');
+                zone.classList.remove('correct');
+                zone.classList.add('incorrect');
+                
+                const icon = document.createElement('span');
+                icon.className = 'icon-mark cross';
+                icon.innerHTML = '✖';
+                zone.appendChild(icon);
+
+                updateScore(-1);
+                zone.dataset.awarded = "-1"; 
+
+                if(syncKey) updateDiagram(syncKey, false);
+            }
+
+            checkPageCompletion(pageId);
+        }
+
+        function checkPageCompletion(pageId) {
+            const page = document.getElementById(pageId);
+            const fillZones = page.querySelectorAll('.fill-zone');
+            
+            let allCorrectInPage = true;
+            fillZones.forEach(z => {
+                if (!z.classList.contains('correct')) allCorrectInPage = false;
+            });
+
+            if (allCorrectInPage && !pageStatus[pageId]) {
+                pageStatus[pageId] = true;
+                document.getElementById('tab-' + pageId).classList.add('completed');
+                
+                const allPagesDone = Object.values(pageStatus).every(status => status === true);
+                
+                if (allPagesDone) {
+                    showToast('🎓', '好厲害！你已掌握慰問信的寫作重點！');
+                } else {
+                    showToast('🥳', '你做到了！請嘗試下一個~');
+                }
+            }
+        }
+
+        function showToast(emoji, msg) {
+            playSound('message'); 
+            const toast = document.getElementById('cuteToast');
+            document.getElementById('toastEmoji').textContent = emoji;
+            document.getElementById('toastMessage').textContent = msg;
+            
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000); 
+        }
+
+        function updateDiagram(syncKey, isRevealed) {
+            if (diagramMap[syncKey]) {
+                const el = document.getElementById(diagramMap[syncKey].id);
+                if (isRevealed) {
+                    el.textContent = "✓ " + diagramMap[syncKey].text;
+                    el.classList.add('revealed');
+                } else {
+                    el.textContent = "✓ __________________";
+                    el.classList.remove('revealed');
+                }
+            }
+        }
+
+        function resetExercise() {
+            if(confirm("確定要重新開始嗎？積分、進度與圖表將被清空。")) {
+                const firstTab = document.querySelector('.tab-btn');
+                firstTab.click(); 
+                init();
+            }
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
